@@ -1,0 +1,81 @@
+{
+  "Comment": "Event registration validation workflow",
+  "QueryLanguage": "JSONPath",
+  "StartAt": "CheckAgePresent",
+  "States": {
+    "CheckAgePresent": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "Variable": "$.age",
+          "IsPresent": true,
+          "Next": "CheckAge"
+        }
+      ],
+      "Default": "InvalidInput"
+    },
+    "CheckAge": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "Variable": "$.age",
+          "IsNumeric": true,
+          "Next": "CheckMinimumAge"
+        }
+      ],
+      "Default": "InvalidInput"
+    },
+    "CheckMinimumAge": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "Variable": "$.age",
+          "NumericGreaterThanEquals": 18,
+          "Next": "CheckSeats"
+        }
+      ],
+      "Default": "RejectedUnderage"
+    },
+    "CheckSeats": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "Variable": "$.availableSeats",
+          "IsNumeric": true,
+          "Next": "ValidateSeats"
+        }
+      ],
+      "Default": "InvalidInput"
+    },
+    "ValidateSeats": {
+      "Type": "Choice",
+      "Choices": [
+        {
+          "Variable": "$.availableSeats",
+          "NumericGreaterThan": 0,
+          "Next": "Approved"
+        }
+      ],
+      "Default": "RejectedNoSeats"
+    },
+    "Approved": {
+      "Type": "Succeed",
+      "Comment": "Registration accepted"
+    },
+    "RejectedUnderage": {
+      "Type": "Fail",
+      "Error": "Underage",
+      "Cause": "Minimum age is 18"
+    },
+    "RejectedNoSeats": {
+      "Type": "Fail",
+      "Error": "NoSeats",
+      "Cause": "No available seats"
+    },
+    "InvalidInput": {
+      "Type": "Fail",
+      "Error": "InvalidInput",
+      "Cause": "Age or availableSeats is missing or invalid"
+    }
+  }
+}
